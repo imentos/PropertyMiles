@@ -14,6 +14,9 @@ struct SettingsView: View {
     private var mileage: MileageReporting { preferences.reporting }
     @EnvironmentObject var tripManager: TripManager
     @EnvironmentObject var tripStore: TripStore
+    #if DEBUG
+    @Environment(\.requestReview) private var requestReview
+    #endif
     @State private var showingPermissionAlert = false
     @State private var showingPaywall = false
     @State private var tapCount = 0
@@ -190,6 +193,14 @@ struct SettingsView: View {
                         Toggle(isOn: $tripManager.debugTrackCycling) {
                             Label("Track Cycling Trips (Debug)", systemImage: "bicycle")
                         }
+
+                        #if DEBUG
+                        Button {
+                            requestReview()
+                        } label: {
+                            Label("Test Review Popup", systemImage: "star.bubble")
+                        }
+                        #endif
                         
                         Button(role: .destructive) {
                             tripStore.clearAllTrips()

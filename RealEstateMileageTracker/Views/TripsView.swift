@@ -14,6 +14,8 @@ struct TripsView: View {
     private var mileage: MileageReporting { preferences.reporting }
     @EnvironmentObject var tripStore: TripStore
     @EnvironmentObject var tripManager: TripManager
+    @Binding var isListVisible: Bool
+    @State private var isListOnScreen = false
     @State private var selectedCurrentTrip: Trip?
     @State private var selectedMonth: Date = Date()
     @State private var showingMonthPicker = false
@@ -21,6 +23,10 @@ struct TripsView: View {
     @ObservedObject private var subscriptionManager = SubscriptionManager.shared
 
     private let freeTripsLimit = 10
+
+    private var isShowingSheet: Bool {
+        selectedCurrentTrip != nil || showingMonthPicker || showingPaywall
+    }
 
     private var filteredTrips: [Trip] {
         let calendar = Calendar.current
@@ -149,6 +155,17 @@ struct TripsView: View {
                     .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
                 }
                 .padding(.bottom, 16)
+            }
+            .onAppear {
+                isListOnScreen = true
+                isListVisible = !isShowingSheet
+            }
+            .onDisappear {
+                isListOnScreen = false
+                isListVisible = false
+            }
+            .onChange(of: isShowingSheet) { _, isShowing in
+                isListVisible = isListOnScreen && !isShowing
             }
             .navigationTitle("Trips")
             .toolbar {
@@ -366,7 +383,7 @@ struct TripRow: View {
 }
 
 #Preview {
-    TripsView()
+    TripsView(isListVisible: .constant(false))
         .environmentObject(TripStore())
         .environmentObject(TripManager())
 }

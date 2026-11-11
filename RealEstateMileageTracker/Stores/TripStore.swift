@@ -31,6 +31,7 @@ class TripStore: ObservableObject {
     
     init() {
         loadTrips()
+        ReviewPromptPolicy().initializeTripCount(existingTripCount: Set(trips.map(\.id)).count)
         loadVehicles()
         loadCustomPurposes()
         loadLocationNicknames()
@@ -74,9 +75,14 @@ class TripStore: ObservableObject {
         }
     }
     
-    func addTrip(_ trip: Trip) {
-        trips.insert(trip, at: 0)
-        saveTrips()
+    func addTrip(_ trip: Trip, countsTowardReview: Bool = true) {
+        guard !trips.contains(where: { $0.id == trip.id }) else { return }
+        let updatedTrips = [trip] + trips
+        guard persistTrips(updatedTrips) else { return }
+        if countsTowardReview {
+            ReviewPromptPolicy().recordSavedTrip()
+        }
+        trips = updatedTrips
     }
     
     func updateTrip(_ trip: Trip) {
@@ -92,9 +98,13 @@ class TripStore: ObservableObject {
     }
     
     private func saveTrips() {
-        if let encoded = try? JSONEncoder().encode(trips) {
-            UserDefaults.standard.set(encoded, forKey: tripsKey)
-        }
+        _ = persistTrips(trips)
+    }
+
+    private func persistTrips(_ trips: [Trip]) -> Bool {
+        guard let encoded = try? JSONEncoder().encode(trips) else { return false }
+        UserDefaults.standard.set(encoded, forKey: tripsKey)
+        return true
     }
     
     // MARK: - Location Nicknames
@@ -469,7 +479,7 @@ class TripStore: ObservableObject {
                 notes: i == 0 ? "Sample trip for testing" : nil
             )
             
-            addTrip(trip)
+            addTrip(trip, countsTowardReview: false)
         }
         
         print("🎯 Generated 5 sample trips for testing")

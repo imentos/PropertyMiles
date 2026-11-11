@@ -5027,6 +5027,29 @@
         }
       }
     },
+    "Test Review Popup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test Review Popup"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试评分弹窗"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測試評分彈窗"
+          }
+        }
+      }
+    },
     "Track Cycling Trips (Debug)" : {
       "extractionState" : "manual",
       "localizations" : {
