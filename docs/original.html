@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LandMile - Mileage Tracker for Landlords</title>
+    <meta name="description" content="LandMile helps landlords and real estate operators automatically track rental property mileage, tag trips, and export clean tax-time reports.">
+    <meta property="og:title" content="LandMile - Mileage Tracker for Landlords">
+    <meta property="og:description" content="Track trips to rentals, repairs, tenant meetings, inspections, and tax-time reports without rebuilding your mileage log from memory.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/landmile-app-icon.png">
+    <style>
+        :root {
+            --ink: #0b1526;
+            --muted: #51617a;
+            --line: #d9e2ef;
+            --paper: #f4f7fb;
+            --sky-soft: #e3f2fd;
+            --brand: #007aff;
+            --brand-dark: #0b2a3f;
+            --sky: #59b6f1;
+            --gold: #f3b84f;
+            --blue: #007aff;
+            --white: #ffffff;
+            --shadow: 0 18px 45px rgba(11, 42, 63, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--ink);
+            background: var(--paper);
+            line-height: 1.55;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(244, 247, 251, 0.92);
+            border-bottom: 1px solid rgba(217, 226, 239, 0.8);
+            backdrop-filter: blur(16px);
+        }
+
+        .nav {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            box-shadow: 0 8px 20px rgba(11, 21, 38, 0.16);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+        }
+
+        .nav-links a:hover {
+            color: var(--brand);
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 13px 22px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: var(--brand);
+            color: var(--white);
+            font-weight: 750;
+            text-decoration: none;
+            box-shadow: 0 10px 22px rgba(0, 122, 255, 0.2);
+        }
+
+        .button:hover {
+            background: var(--brand-dark);
+        }
+
+        .button.secondary {
+            background: var(--white);
+            color: var(--brand);
+            border-color: var(--line);
+            box-shadow: none;
+        }
+
+        .button.secondary:hover {
+            border-color: var(--brand);
+        }
+
+        .hero {
+            min-height: calc(100vh - 67px);
+            display: grid;
+            align-items: center;
+            background:
+                linear-gradient(105deg, rgba(244, 247, 251, 0.96) 0%, rgba(244, 247, 251, 0.88) 46%, rgba(244, 247, 251, 0.18) 74%),
+                url("https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1800&q=80") center / cover;
+        }
+
+        .hero-inner {
+            width: min(1120px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 64px 0 44px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.04fr) minmax(320px, 0.7fr);
+            gap: 42px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 7px 11px;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--brand);
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 760px;
+            margin: 22px 0 20px;
+            font-size: clamp(42px, 7vw, 78px);
+            line-height: 0.98;
+            letter-spacing: 0;
+        }
+
+        .hero-copy {
+            max-width: 650px;
+            color: #33475c;
+            font-size: 21px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .proof-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 28px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .proof-row span {
+            padding: 7px 10px;
+            border: 1px solid rgba(11, 21, 38, 0.1);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .phone-panel {
+            justify-self: end;
+            width: min(370px, 100%);
+            padding: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.74);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.86);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .app-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .app-top img {
+            width: 58px;
+            height: 58px;
+            border-radius: 13px;
+        }
+
+        .app-top strong {
+            display: block;
+            font-size: 18px;
+        }
+
+        .app-top span {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .trip-list {
+            display: grid;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .trip-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white);
+        }
+
+        .trip-item b {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .trip-item small {
+            color: var(--muted);
+        }
+
+        .trip-value {
+            color: var(--brand);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .summary-box {
+            padding: 16px;
+            border-radius: 8px;
+            background: var(--brand-dark);
+            color: var(--white);
+        }
+
+        .summary-box span {
+            display: block;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 14px;
+        }
+
+        .summary-box strong {
+            font-size: 34px;
+        }
+
+        section {
+            padding: 82px 20px;
+        }
+
+        .section-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .section-head {
+            max-width: 760px;
+            margin-bottom: 36px;
+        }
+
+        .section-head.center {
+            margin: 0 auto 38px;
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 14px;
+            font-size: clamp(31px, 4vw, 48px);
+            line-height: 1.05;
+            letter-spacing: 0;
+        }
+
+        .section-head p {
+            color: var(--muted);
+            font-size: 18px;
+        }
+
+        .pain-grid, .feature-grid, .audience-grid, .step-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .tile {
+            min-height: 100%;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white);
+        }
+
+        .tile .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 17px;
+            border-radius: 8px;
+            background: var(--sky-soft);
+            color: var(--brand);
+            font-size: 22px;
+        }
+
+        .tile h3 {
+            margin-bottom: 9px;
+            font-size: 21px;
+            line-height: 1.2;
+        }
+
+        .tile p {
+            margin-bottom: 0;
+            color: var(--muted);
+        }
+
+        .band {
+            background: var(--sky-soft);
+        }
+
+        .calculator {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .calc-panel {
+            padding: 30px;
+            border: 1px solid rgba(0, 122, 255, 0.18);
+            border-radius: 8px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+        }
+
+        .calc-row strong {
+            color: var(--ink);
+            text-align: right;
+        }
+
+        .calc-total {
+            margin-top: 22px;
+            color: var(--brand);
+            font-size: clamp(38px, 5vw, 58px);
+            font-weight: 850;
+            line-height: 1;
+        }
+
+        .fine-print {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .steps {
+            counter-reset: step;
+        }
+
+        .step-grid .tile {
+            position: relative;
+            padding-top: 58px;
+        }
+
+        .step-grid .tile::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .quote-band {
+            padding: 62px 20px;
+            background: var(--brand-dark);
+            color: var(--white);
+        }
+
+        .quote-band .section-inner {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .quote-band h2 {
+            max-width: 820px;
+            margin-bottom: 0;
+        }
+
+        .quote-band p {
+            max-width: 780px;
+            margin: 14px 0 0;
+            color: rgba(255, 255, 255, 0.74);
+            font-size: 18px;
+        }
+
+        .faq {
+            display: grid;
+            gap: 12px;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        details {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white);
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 19px 22px;
+            font-weight: 800;
+        }
+
+        details p {
+            margin: 0;
+            padding: 0 22px 20px;
+            color: var(--muted);
+        }
+
+        .final-cta {
+            text-align: center;
+            background:
+                linear-gradient(rgba(244, 247, 251, 0.9), rgba(244, 247, 251, 0.92)),
+                url("https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80") center / cover;
+        }
+
+        .final-cta p {
+            max-width: 650px;
+            margin: 0 auto 28px;
+            color: var(--muted);
+            font-size: 18px;
+        }
+
+        .site-footer {
+            padding: 36px 20px;
+            background: #0a1622;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .footer-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        @media (max-width: 900px) {
+            .nav-links a:not(.button) {
+                display: none;
+            }
+
+            .hero {
+                min-height: auto;
+                background:
+                    linear-gradient(rgba(244, 247, 251, 0.93), rgba(244, 247, 251, 0.93)),
+                    url("https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1400&q=80") center / cover;
+            }
+
+            .hero-inner, .calculator, .quote-band .section-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .phone-panel {
+                justify-self: stretch;
+            }
+
+            .pain-grid, .feature-grid, .audience-grid, .step-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .nav {
+                padding: 12px 16px;
+            }
+
+            .brand span {
+                display: none;
+            }
+
+            .button {
+                width: 100%;
+            }
+
+            .nav .button {
+                width: auto;
+                min-height: 42px;
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+
+            .hero-inner {
+                width: min(100% - 32px, 1120px);
+                padding-top: 42px;
+            }
+
+            .hero-copy {
+                font-size: 18px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            section {
+                padding: 60px 16px;
+            }
+
+            .pain-grid, .feature-grid, .audience-grid, .step-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tile, .calc-panel, .phone-panel {
+                padding: 20px;
+            }
+
+            .footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    
+        /* --- Interactive mileage calculator (blue, matches LandMile app) --- */
+        .lm-calc {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            overflow: hidden;
+        }
+        .lm-controls { padding: 30px; }
+        .lm-controls h2 { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+        .lm-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 22px; }
+        .lm-field { margin-bottom: 26px; }
+        .lm-field:last-child { margin-bottom: 6px; }
+        .lm-field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+        .lm-field-head label { font-size: 14.5px; font-weight: 700; }
+        .lm-val {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 15px; font-weight: 600; color: var(--blue);
+            background: #e3f2fd; border-radius: 8px; padding: 3px 10px; white-space: nowrap;
+        }
+        .lm-hint { font-size: 12.5px; color: var(--muted); margin-top: 7px; }
+        .lm-controls input[type="range"] {
+            -webkit-appearance: none; appearance: none;
+            width: 100%; height: 36px; background: transparent; cursor: pointer; margin: 0; display: block;
+        }
+        .lm-controls input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px; border-radius: 3px;
+            background: linear-gradient(to right, var(--blue) 0%, var(--blue) var(--fill, 50%), #e7eef5 var(--fill, 50%), #e7eef5 100%);
+        }
+        .lm-controls input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 26px; height: 26px; border-radius: 50%; margin-top: -10px;
+            background: #fff; border: 2.5px solid var(--blue);
+            box-shadow: 0 2px 8px rgba(11, 42, 63, 0.25);
+        }
+        .lm-controls input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #e7eef5; }
+        .lm-controls input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--blue); }
+        .lm-controls input[type="range"]::-moz-range-thumb {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #fff; border: 2.5px solid var(--blue);
+            box-shadow: 0 2px 8px rgba(11, 42, 63, 0.25);
+        }
+        .lm-controls input[type="range"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+        .lm-brackets { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lm-brackets button {
+            font-family: inherit; font-size: 14px; font-weight: 700;
+            min-height: 40px; padding: 8px 15px;
+            border-radius: 999px; border: 1.5px solid var(--line);
+            background: var(--white); color: var(--muted); cursor: pointer;
+        }
+        .lm-brackets button:hover { border-color: var(--blue); color: var(--ink); }
+        .lm-brackets button[aria-pressed="true"] {
+            background: var(--blue); border-color: var(--blue); color: #fff;
+        }
+        .lm-brackets button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+        .lm-results {
+            background: linear-gradient(160deg, #103a56, #0b2a3f);
+            color: #eaf5fd;
+            padding: 30px;
+            display: flex; flex-direction: column;
+        }
+        .lm-r-label { font-size: 13px; font-weight: 700; color: #a9c9dc; letter-spacing: 0.04em; text-transform: uppercase; }
+        .lm-big-number {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: clamp(52px, 7vw, 68px); font-weight: 600; line-height: 1.05;
+            letter-spacing: -0.02em; margin: 6px 0 2px; color: #fff;
+        }
+        .lm-per { font-size: 20px; color: #a9c9dc; letter-spacing: 0; }
+        .lm-r-note { font-size: 13.5px; color: #a9c9dc; margin: 0 0 22px; }
+        .lm-breakdown { border-top: 1px solid rgba(169, 201, 220, 0.22); }
+        .lm-b-row {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+            padding: 11px 0; border-bottom: 1px solid rgba(169, 201, 220, 0.14);
+        }
+        .lm-b-row .lm-k { font-size: 14px; color: #a9c9dc; }
+        .lm-b-row .lm-k small { display: block; font-size: 12px; opacity: 0.75; }
+        .lm-b-row .lm-v {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 15.5px; font-weight: 600; color: #fff; white-space: nowrap;
+        }
+        .lm-bar { margin: 20px 0 4px; }
+        .lm-bar-track { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(169, 201, 220, 0.18); }
+        .lm-seg-a { background: #59b6f1; transition: width 0.35s ease; }
+        .lm-seg-b { background: #ffc531; transition: width 0.35s ease; }
+        .lm-bar-legend { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #a9c9dc; margin-top: 8px; flex-wrap: wrap; }
+        .lm-bar-legend b { color: #eaf5fd; font-weight: 700; }
+        .lm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+        .lm-missed {
+            margin-top: 18px; background: rgba(214, 69, 65, 0.14);
+            border: 1px solid rgba(255, 122, 114, 0.35);
+            border-radius: 14px; padding: 14px 16px;
+            font-size: 14px; color: #eaf5fd;
+        }
+        .lm-missed strong { color: #ffb3ae; }
+        .lm-amt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; }
+        .lm-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+        .lm-note {
+            padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--white);
+        }
+        .lm-note h3 { font-size: 21px; line-height: 1.2; margin-bottom: 9px; }
+        .lm-note p { color: var(--muted); margin-bottom: 0; }
+        .lm-note p + p { margin-top: 8px; }
+        .lm-note ol { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--muted); }
+        .lm-note ol li + li { margin-top: 6px; }
+        .lm-note ol li b { color: var(--ink); }
+        .lm-demo-next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+        @media (max-width: 900px) {
+            .lm-calc, .lm-notes { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 620px) {
+            .lm-controls, .lm-results, .lm-note { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav" aria-label="Main navigation">
+            <a class="brand" href="#top" aria-label="LandMile home">
+                <img src="assets/landmile-app-icon.png" alt="LandMile app icon">
+                <span>LandMile</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#calculator">Mileage value</a>
+                <a href="#faq">FAQ</a>
+                <a class="button" href="https://apps.apple.com/app/apple-store/id6760436282?pt=117813104&ct=landlord_landing_page&mt=8">Download</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="eyebrow">Built for small landlords and real estate operators</div>
+                    <h1>Mileage tracking for rental property work.</h1>
+                    <p class="hero-copy">LandMile automatically tracks drives to rentals, repairs, tenant meetings, inspections, supply runs, and tax-time reports, so you are not rebuilding a mileage log from memory.</p>
+                    <div class="hero-actions">
+                        <a class="button" href="https://apps.apple.com/app/apple-store/id6760436282?pt=117813104&ct=landlord_landing_page&mt=8">Download on the App Store</a>
+                        <a class="button secondary" href="#calculator">See what missed miles can be worth</a>
+                        <a class="button secondary" href="demo.html">Try the demo &mdash; no download</a>
+                    </div>
+                    <div class="proof-row" aria-label="LandMile highlights">
+                        <span>Free to try</span>
+                        <span>Pro: $4.99/mo or $39.99/yr</span>
+                        <span>CSV export for your CPA</span>
+                    </div>
+                </div>
+
+                <aside class="phone-panel" aria-label="LandMile trip summary preview">
+                    <div class="app-top">
+                        <img src="assets/landmile-app-icon.png" alt="">
+                        <div>
+                            <strong>LandMile</strong>
+                            <span>Today&apos;s rental property trips</span>
+                        </div>
+                    </div>
+                    <div class="trip-list">
+                        <div class="trip-item">
+                            <div>
+                                <b>Tenant inspection</b>
+                                <small>Oak St duplex</small>
+                            </div>
+                            <div class="trip-value">18.4 mi</div>
+                        </div>
+                        <div class="trip-item">
+                            <div>
+                                <b>Repair supply run</b>
+                                <small>Home Depot</small>
+                            </div>
+                            <div class="trip-value">9.7 mi</div>
+                        </div>
+                        <div class="trip-item">
+                            <div>
+                                <b>CPA drop-off</b>
+                                <small>Tax documents</small>
+                            </div>
+                            <div class="trip-value">6.2 mi</div>
+                        </div>
+                    </div>
+                    <div class="summary-box">
+                        <span>Potential 2026 deduction value</span>
+                        <strong>$26.07</strong>
+                        <span>34.3 miles x $0.76 current IRS business rate</span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-inner">
+                <div class="section-head center">
+                    <h2>Landlords drive for work more than they remember.</h2>
+                    <p>Every rental visit is small in the moment. The problem shows up months later, when your CPA asks for a clean log and your notes are scattered across memory, texts, calendars, and receipts.</p>
+                </div>
+                <div class="pain-grid">
+                    <article class="tile">
+                        <div class="icon">⌁</div>
+                        <h3>Rental visits get mixed with personal errands</h3>
+                        <p>LandMile gives you a place to tag rental property trips while the context is still fresh.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">⌕</div>
+                        <h3>Supply runs are easy to forget</h3>
+                        <p>Those hardware store, bank, CPA, and contractor drives add up over a full year.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">⇩</div>
+                        <h3>Tax prep needs a real export</h3>
+                        <p>Export mileage history to CSV instead of handing your accountant a messy spreadsheet.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="band">
+            <div class="section-inner">
+                <div class="section-head">
+                    <h2>Focused on the landlord workflow.</h2>
+                    <p>LandMile does the boring logging work in the background, then gives you fast cleanup and export tools when it is time to review.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="tile">
+                        <div class="icon">▶</div>
+                        <h3>Automatic trip detection</h3>
+                        <p>Drive normally. LandMile records trips in the background after location permission is granted.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">⌂</div>
+                        <h3>Property-friendly categories</h3>
+                        <p>Tag trips for rental visits, repairs, inspections, tenant meetings, admin, and supplies.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">▣</div>
+                        <h3>Multiple vehicles</h3>
+                        <p>Keep trips organized when you use more than one car for rental property work.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">↧</div>
+                        <h3>CSV reports</h3>
+                        <p>Export date, purpose, distance, and notes for your records or tax preparer.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">◷</div>
+                        <h3>Monthly summaries</h3>
+                        <p>Review mileage by month instead of facing a pile of unclassified trips at year end.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">◉</div>
+                        <h3>No real estate bloat</h3>
+                        <p>Not a CRM, lease tool, or accounting suite. Just mileage tracking for property work.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="calculator">
+            <div class="section-inner">
+                <div class="section-head">
+                    <h2>Missed miles can become missed deductions.</h2>
+                    <p>The 2026 IRS business mileage rate is 72.5 cents per mile before July 1 and 76 cents per mile on or after July 1. Even modest rental property driving can become meaningful when it is tracked consistently. Drag the sliders and see what a year of your trips is worth.</p>
+                </div>
+                <div class="lm-calc" aria-label="Mileage tax savings calculator">
+                    <div class="lm-controls">
+                        <h2>Your driving</h2>
+                        <p class="lm-sub">Round trips to your rental properties, per week.</p>
+                        <div class="lm-field">
+                            <div class="lm-field-head">
+                                <label for="trips">Trips per week</label>
+                                <span class="lm-val" id="tripsVal">3 trips</span>
+                            </div>
+                            <input type="range" id="trips" min="1" max="14" step="1" value="3" />
+                            <p class="lm-hint">Count both directions &mdash; one round trip to a property is one trip.</p>
+                        </div>
+                        <div class="lm-field">
+                            <div class="lm-field-head">
+                                <label for="miles">Miles per trip</label>
+                                <span class="lm-val" id="milesVal">15 mi</span>
+                            </div>
+                            <input type="range" id="miles" min="2" max="60" step="1" value="15" />
+                            <p class="lm-hint">Round-trip distance, home to property and back.</p>
+                        </div>
+                        <div class="lm-field">
+                            <div class="lm-field-head">
+                                <label for="missed">Trips you forget to log</label>
+                                <span class="lm-val" id="missedVal">25%</span>
+                            </div>
+                            <input type="range" id="missed" min="0" max="60" step="5" value="25" />
+                            <p class="lm-hint">Most landlords reconstruct trips from memory at tax time &mdash; and miss plenty.</p>
+                        </div>
+                        <div class="lm-field">
+                            <div class="lm-field-head">
+                                <label id="bracketLabel">Your marginal tax bracket</label>
+                            </div>
+                            <div class="lm-brackets" role="group" aria-labelledby="bracketLabel" id="brackets">
+                                <button type="button" data-rate="0.10" aria-pressed="false">10%</button>
+                                <button type="button" data-rate="0.12" aria-pressed="false">12%</button>
+                                <button type="button" data-rate="0.22" aria-pressed="true">22%</button>
+                                <button type="button" data-rate="0.24" aria-pressed="false">24%</button>
+                                <button type="button" data-rate="0.32" aria-pressed="false">32%</button>
+                                <button type="button" data-rate="0.35" aria-pressed="false">35%</button>
+                                <button type="button" data-rate="0.37" aria-pressed="false">37%</button>
+                            </div>
+                            <p class="lm-hint">Federal marginal rate. Not sure? 22% covers most single filers earning $48k&ndash;$103k.</p>
+                        </div>
+                    </div>
+                    <div class="lm-results" aria-live="polite">
+                        <span class="lm-r-label">Estimated tax saved per year</span>
+                        <div class="lm-big-number"><span id="taxSaved">$382</span><span class="lm-per"> /yr</span></div>
+                        <p class="lm-r-note">That&rsquo;s the cash value of your deduction &mdash; money that stays in your pocket instead of going to the IRS.</p>
+                        <div class="lm-breakdown">
+                            <div class="lm-b-row">
+                                <span class="lm-k">Business miles per year</span>
+                                <span class="lm-v" id="annualMiles">2,340 mi</span>
+                            </div>
+                            <div class="lm-b-row">
+                                <span class="lm-k">Jan &ndash; Jun deduction<small>at 72.5&cent; per mile</small></span>
+                                <span class="lm-v" id="dedFirst">$848</span>
+                            </div>
+                            <div class="lm-b-row">
+                                <span class="lm-k">Jul &ndash; Dec deduction<small>at 76&cent; per mile</small></span>
+                                <span class="lm-v" id="dedSecond">$889</span>
+                            </div>
+                            <div class="lm-b-row">
+                                <span class="lm-k">Total deduction</span>
+                                <span class="lm-v" id="dedTotal">$1,737</span>
+                            </div>
+                        </div>
+                        <div class="lm-bar" aria-hidden="true">
+                            <div class="lm-bar-track">
+                                <div class="lm-seg-a" id="segA" style="width: 48.8%"></div>
+                                <div class="lm-seg-b" id="segB" style="width: 51.2%"></div>
+                            </div>
+                            <div class="lm-bar-legend">
+                                <span><span class="lm-dot" style="background: #59b6f1"></span>Jan &ndash; Jun &middot; <b id="legA">$848</b></span>
+                                <span><span class="lm-dot" style="background: #ffc531"></span>Jul &ndash; Dec &middot; <b id="legB">$889</b></span>
+                            </div>
+                        </div>
+                        <div class="lm-missed" id="missedBox">
+                            <strong>Trips you forget are deductions you lose.</strong><br />
+                            At <span class="lm-amt" id="missedPct">25%</span> forgotten, you&rsquo;d leave about
+                            <span class="lm-amt" id="missedAmt">$96</span> of tax savings on the table every year.
+                        </div>
+                    </div>
+                </div>
+                <div class="lm-notes">
+                    <div class="lm-note">
+                        <h3>How the math works</h3>
+                        <ol>
+                            <li><b>Trips &times; miles &times; 52 weeks</b> gives your annual business miles.</li>
+                            <li>The IRS standard mileage rate turns miles into a deduction: <b>72.5&cent;</b> for Jan&ndash;Jun, <b>76&cent;</b> for Jul&ndash;Dec.</li>
+                            <li><b>Deduction &times; your tax bracket</b> is the tax you actually save.</li>
+                        </ol>
+                    </div>
+                    <div class="lm-note">
+                        <h3>The catch: the IRS wants a log</h3>
+                        <p>A deduction only holds up if you can show the trip happened &mdash; date, miles, property, and business purpose. A spreadsheet rebuilt in April is exactly where trips get forgotten.</p>
+                        <p>LandMile detects drives automatically and tags each trip to a property, so the log is already done when tax season arrives. Pro is <b>$39.99/yr</b> &mdash; at the defaults above, the savings cover it about <b><span id="proMultiple">10&times;</span></b> over.</p>
+                    </div>
+                </div>
+                <div class="lm-demo-next">
+                    <a class="button" href="demo.html">Try the demo &mdash; no download</a>
+                    <a class="button secondary" href="https://apps.apple.com/app/apple-store/id6760436282?pt=117813104&ct=landlord_landing_page&mt=8">Download on the App Store</a>
+                </div>
+                <p class="fine-print">Estimate only &mdash; not tax advice. Figures use the IRS standard mileage rates built into LandMile (72.5&cent;/mile for January&ndash;June, 76&cent;/mile for July&ndash;December) and your selected federal marginal bracket. State taxes, self-employment tax, and your actual filing situation can change the result; check with your tax professional. Miles are split evenly across the year. Trips are counted as round trips.</p>
+            </div>
+        </section>
+
+        <section class="band steps">
+            <div class="section-inner">
+                <div class="section-head center">
+                    <h2>From first drive to tax export.</h2>
+                    <p>A simple weekly habit is enough: let the app capture trips, then review and tag the ones that belong to rental property work.</p>
+                </div>
+                <div class="step-grid">
+                    <article class="tile">
+                        <h3>Install LandMile</h3>
+                        <p>Grant location permission so trips can be detected while you drive.</p>
+                    </article>
+                    <article class="tile">
+                        <h3>Drive to your rental work</h3>
+                        <p>Visit properties, meet tenants, pick up supplies, or handle admin errands.</p>
+                    </article>
+                    <article class="tile">
+                        <h3>Tag the business trips</h3>
+                        <p>Add purpose, property context, notes, and vehicle details while the trip is fresh.</p>
+                    </article>
+                    <article class="tile">
+                        <h3>Export your report</h3>
+                        <p>Send a clean CSV to your accountant or keep it with your tax records.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-inner">
+                <div class="section-head center">
+                    <h2>Made for people who operate property in the real world.</h2>
+                    <p>If your rental business requires you to get in the car, LandMile gives those drives a proper paper trail.</p>
+                </div>
+                <div class="audience-grid">
+                    <article class="tile">
+                        <div class="icon">⌂</div>
+                        <h3>DIY landlords</h3>
+                        <p>For owners who personally visit rentals, coordinate repairs, and meet tenants.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">◇</div>
+                        <h3>Property managers</h3>
+                        <p>For operators driving between units, inspections, showings, and maintenance calls.</p>
+                    </article>
+                    <article class="tile">
+                        <div class="icon">↗</div>
+                        <h3>Real estate agents</h3>
+                        <p>For showings, open houses, listing visits, client meetings, and office errands.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="quote-band">
+            <div class="section-inner">
+                <div>
+                    <h2>Stop trying to remember where you drove last March.</h2>
+                    <p>Start tracking now, clean it up weekly, and give tax season a calmer ending.</p>
+                </div>
+                <a class="button" href="https://apps.apple.com/app/apple-store/id6760436282?pt=117813104&ct=landlord_landing_page&mt=8">Get LandMile</a>
+            </div>
+        </section>
+
+        <section id="faq">
+            <div class="section-inner">
+                <div class="section-head center">
+                    <h2>Questions landlords ask.</h2>
+                </div>
+                <div class="faq">
+                    <details open>
+                        <summary>Can landlords deduct mileage?</summary>
+                        <p>Many landlords track business mileage for rental property activity, such as trips to properties, repair supplies, meetings, and tax or banking errands. The exact treatment depends on your situation, so confirm with your tax professional.</p>
+                    </details>
+                    <details>
+                        <summary>What does LandMile export?</summary>
+                        <p>LandMile is designed to help you export trip history in CSV format with the details you need to review and share with your CPA.</p>
+                    </details>
+                    <details>
+                        <summary>Is this only for landlords?</summary>
+                        <p>No. Real estate agents, property managers, home inspectors, and other real estate operators can use it too. The landing page is focused on landlords because that pain is specific and easy to understand.</p>
+                    </details>
+                    <details>
+                        <summary>How much does it cost?</summary>
+                        <p>LandMile is free to try. Pro is $4.99/month or $39.99/year for users who need full history and export features.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="final-cta">
+            <div class="section-inner">
+                <h2>Track the next rental property drive automatically.</h2>
+                <p>Install LandMile before your next property visit, inspection, repair run, or tenant meeting.</p>
+                <a class="button" href="https://apps.apple.com/app/apple-store/id6760436282?pt=117813104&ct=landlord_landing_page&mt=8">Download on the App Store</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>© 2026 LandMile. Mileage tracking for real estate work.</div>
+            <div class="footer-links">
+                <a href="privacy-policy.html">Privacy Policy</a>
+                <a href="terms-of-use.html">Terms</a>
+                <a href="support.html">Support</a>
+                <a href="mailto:support.propertymiles@gmail.com">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+      (function () {
+        var RATE_FIRST = 0.725;   // Jan-Jun, $ per mile
+        var RATE_SECOND = 0.76;   // Jul-Dec, $ per mile
+        var WEEKS = 52;
+
+        var tripsEl = document.getElementById('trips');
+        var milesEl = document.getElementById('miles');
+        var missedEl = document.getElementById('missed');
+        var bracketRate = 0.22;
+
+        var out = {
+          tripsVal: document.getElementById('tripsVal'),
+          milesVal: document.getElementById('milesVal'),
+          missedVal: document.getElementById('missedVal'),
+          taxSaved: document.getElementById('taxSaved'),
+          annualMiles: document.getElementById('annualMiles'),
+          dedFirst: document.getElementById('dedFirst'),
+          dedSecond: document.getElementById('dedSecond'),
+          dedTotal: document.getElementById('dedTotal'),
+          segA: document.getElementById('segA'),
+          segB: document.getElementById('segB'),
+          legA: document.getElementById('legA'),
+          legB: document.getElementById('legB'),
+          missedBox: document.getElementById('missedBox'),
+          missedPct: document.getElementById('missedPct'),
+          missedAmt: document.getElementById('missedAmt'),
+          proMultiple: document.getElementById('proMultiple')
+        };
+
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var displayedSaved = null;
+        var rafId = null;
+
+        function fmtMoney(n) {
+          return '$' + Math.round(n).toLocaleString('en-US');
+        }
+        function fmtMiles(n) {
+          return Math.round(n).toLocaleString('en-US') + ' mi';
+        }
+        function setFill(el) {
+          var pct = (el.value - el.min) / (el.max - el.min) * 100;
+          el.style.setProperty('--fill', pct + '%');
+        }
+
+        function animateSaved(target) {
+          if (reduceMotion || displayedSaved === null) {
+            displayedSaved = target;
+            out.taxSaved.textContent = fmtMoney(target);
+            return;
+          }
+          if (rafId) cancelAnimationFrame(rafId);
+          var from = displayedSaved;
+          var start = null;
+          function step(ts) {
+            if (!start) start = ts;
+            var t = Math.min((ts - start) / 220, 1);
+            var eased = 1 - Math.pow(1 - t, 3);
+            var current = from + (target - from) * eased;
+            out.taxSaved.textContent = fmtMoney(current);
+            if (t < 1) { rafId = requestAnimationFrame(step); }
+            else { displayedSaved = target; rafId = null; }
+          }
+          rafId = requestAnimationFrame(step);
+        }
+
+        function compute() {
+          var trips = parseInt(tripsEl.value, 10);
+          var miles = parseInt(milesEl.value, 10);
+          var missedPct = parseInt(missedEl.value, 10) / 100;
+
+          var annualMiles = trips * miles * WEEKS;
+          var halfMiles = annualMiles / 2;
+          var dedFirst = halfMiles * RATE_FIRST;
+          var dedSecond = halfMiles * RATE_SECOND;
+          var dedTotal = dedFirst + dedSecond;
+          var saved = dedTotal * bracketRate;
+          var lost = saved * missedPct;
+
+          out.tripsVal.textContent = trips + (trips === 1 ? ' trip' : ' trips');
+          out.milesVal.textContent = miles + ' mi';
+          out.missedVal.textContent = Math.round(missedPct * 100) + '%';
+
+          out.annualMiles.textContent = fmtMiles(annualMiles);
+          out.dedFirst.textContent = fmtMoney(dedFirst);
+          out.dedSecond.textContent = fmtMoney(dedSecond);
+          out.dedTotal.textContent = fmtMoney(dedTotal);
+          out.legA.textContent = fmtMoney(dedFirst);
+          out.legB.textContent = fmtMoney(dedSecond);
+
+          var total = dedFirst + dedSecond;
+          out.segA.style.width = (total > 0 ? (dedFirst / total) * 100 : 50) + '%';
+          out.segB.style.width = (total > 0 ? (dedSecond / total) * 100 : 50) + '%';
+
+          out.missedPct.textContent = Math.round(missedPct * 100) + '%';
+          out.missedAmt.textContent = fmtMoney(lost);
+          out.missedBox.style.display = missedPct > 0 ? '' : 'none';
+
+          out.proMultiple.textContent = Math.max(1, Math.round(saved / 39.99)) + '\u00D7';
+
+          animateSaved(saved);
+        }
+
+        [tripsEl, milesEl, missedEl].forEach(function (el) {
+          setFill(el);
+          el.addEventListener('input', function () { setFill(el); compute(); });
+        });
+
+        var bracketBtns = document.querySelectorAll('#brackets button');
+        bracketBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            bracketBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+            btn.setAttribute('aria-pressed', 'true');
+            bracketRate = parseFloat(btn.getAttribute('data-rate'));
+            compute();
+          });
+        });
+
+        compute();
+      })();
+    </script>
+</body>
+</html>
